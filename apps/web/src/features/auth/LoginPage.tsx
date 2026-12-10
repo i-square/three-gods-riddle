@@ -48,9 +48,11 @@ export function LoginPage() {
     }
     setBusy(true)
     try {
-      await useAuthStore
-        .getState()
-        [mode === 'in' ? 'signIn' : 'signUp']({ username: name, password })
+      if (mode === 'in') {
+        await useAuthStore.getState().signIn({ username: name, password })
+      } else {
+        await useAuthStore.getState().signUp({ username: name, password })
+      }
       useGameStore.getState().reset()
       const from = (location.state as { from?: string } | null)?.from
       navigate(from && from !== '/login' ? from : '/', { replace: true })
