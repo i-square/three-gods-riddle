@@ -39,16 +39,3 @@ scripts/
 # 部署文件本身
 Dockerfile
 deploy/
-
-# 旧版实现（Python 后端与旧前端）
-app/
-frontend/
-tests/
-.pytest_cache/
-__pycache__/
-requirements.txt
-pyproject.toml
-pytest.ini
-.flake8
-Makefile
-.pre-commit-config.yaml
