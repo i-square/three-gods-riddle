@@ -94,9 +94,7 @@ export function TempleCanvas({ onFailure }: TempleCanvasProps) {
           stencil: false,
           depth: true,
           powerPreference: 'high-performance',
-          // 保留绘制缓冲：截图、分享与自动化验收才能稳定读到当前帧。
-          // 代价是每帧一次缓冲拷贝，对这个体量的场景可以接受。
-          preserveDrawingBuffer: true,
+          preserveDrawingBuffer: false,
         }}
         onCreated={({ gl }) => {
           gl.setClearColor('#04050a', 1)
