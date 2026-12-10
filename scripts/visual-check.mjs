@@ -11,7 +11,7 @@
  *   npm run visual-check -- --base-url http://127.0.0.1:3000   指向别的实例
  *   npm run visual-check -- --chrome /path/to/chrome           浏览器不在常见位置时
  */
-import { existsSync, mkdirSync, rmSync } from 'node:fs'
+import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import puppeteer from 'puppeteer-core'
@@ -401,7 +401,12 @@ async function snap(page, name, delay) {
   if (delay > 0) {
     await sleep(delay)
   }
-  await page.screenshot({ path: resolve(OUT_DIR, `${name}.png`) })
+  // 无头合成器偶尔会抓到尚未呈现新帧的 WebGL 画布（整幅黑，但 HUD 正常）。
+  // 连拍两张，保留体积更大的那张——黑帧的 PNG 会明显更小。
+  const first = await page.screenshot()
+  await sleep(500)
+  const second = await page.screenshot()
+  writeFileSync(resolve(OUT_DIR, `${name}.png`), second.length > first.length ? second : first)
   shots.push(name)
   console.log(`  ✓ ${name}`)
 }
