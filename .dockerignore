@@ -1,78 +1,54 @@
-# Python
-__pycache__/
-*.py[cod]
-*$py.class
-*.so
-.Python
-build/
-develop-eggs/
-dist/
-downloads/
-eggs/
-.eggs/
-lib/
-lib64/
-parts/
-sdist/
-var/
-wheels/
-*.egg-info/
-.installed.cfg
-*.egg
+# 构建上下文是仓库根目录。这里排除一切构建用不到的东西，让镜像里不出现
+# 依赖目录、本地数据、密钥与旧版实现的源码。
 
-# Virtual environments
-venv/
-env/
-ENV/
-.venv
+# 依赖与产物
+node_modules/
+**/node_modules/
+**/dist/
+**/coverage/
 
-# Testing
-.pytest_cache/
-.coverage
-htmlcov/
-.tox/
-
-# IDEs
+# 版本管理与编辑器
+.git/
+.gitignore
 .vscode/
 .idea/
 *.swp
-*.swo
 
-# Git
-.git/
-.gitignore
-.gitattributes
-
-# Documentation
-*.md
-docs/
-
-# CI/CD
-.github/
-.gitlab-ci.yml
-
-# Database (don't copy into image)
+# 本地数据、截图、缓存
+.data/
+**/.data/
+deploy/data/
+deploy/logs/
 *.db
+*.db-*
+*.sqlite
 *.sqlite3
-database.db*
-
-# Logs
 *.log
-logs/
 
-# Environment files
+# 密钥与环境文件（运行时由 compose 的 env_file 注入）
 .env
 .env.*
 llm.yaml
 
-# Frontend (for backend Dockerfile)
-frontend/
+# 文档与辅助脚本
+*.md
+docs/
+LICENSE
+scripts/
 
-# Docker
+# 部署文件本身
 Dockerfile
-docker-compose*.yml
-.dockerignore
+deploy/
 
-# OS
-.DS_Store
-Thumbs.db
+# 旧版实现（Python 后端与旧前端）
+app/
+frontend/
+tests/
+.pytest_cache/
+__pycache__/
+requirements.txt
+pyproject.toml
+pytest.ini
+.flake8
+Makefile
+.pre-commit-config.yaml
