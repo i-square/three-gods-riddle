@@ -7,6 +7,7 @@ import {
   envBaseline,
   resolveLlmConfig,
   toLlmConfigView,
+  usesMockParser,
 } from '../src/llm/settings'
 import { loadConfig } from '../src/config'
 import { openDatabase } from '../src/db/database'
@@ -285,6 +286,16 @@ describe('影子解析器', () => {
       source: 'mock',
       cached: false,
     })
+  })
+})
+
+describe('影子解析的自动回退', () => {
+  it('连接信息不齐时用影子解析兜底；三项齐全才走真实模型', () => {
+    expect(usesMockParser(CONFIG)).toBe(false)
+    expect(usesMockParser({ ...CONFIG, baseUrl: '' })).toBe(true)
+    expect(usesMockParser({ ...CONFIG, apiKey: '' })).toBe(true)
+    expect(usesMockParser({ ...CONFIG, model: '' })).toBe(true)
+    expect(usesMockParser({ ...CONFIG, mock: true })).toBe(true)
   })
 })
 

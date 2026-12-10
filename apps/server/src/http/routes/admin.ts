@@ -21,9 +21,9 @@ import {
 import { badRequest, conflict, notFound, readJsonBody, validate } from '../../errors'
 import {
   applyLlmOverride,
-  isLlmConfigured,
   resolveLlmConfig,
   toLlmConfigView,
+  usesMockParser,
 } from '../../llm/settings'
 import type { AppDeps } from '../deps'
 import { toAdminGame } from '../presenters'
@@ -137,7 +137,7 @@ export function createAdminRoutes(deps: AppDeps): Hono {
   app.post('/llm/test', async (c) => {
     await requireAdmin(c, auth)
     const { current } = resolveLlmConfig(deps.db, deps.llmBaseline)
-    if (current.mock) {
+    if (usesMockParser(current)) {
       return c.json<LlmTestResponse>({
         ok: true,
         latencyMs: 0,
@@ -158,10 +158,6 @@ export function createAdminRoutes(deps: AppDeps): Hono {
       error: null,
       ...patch,
     })
-    if (!isLlmConfigured(current)) {
-      return c.json(reply({ error: '语言服务尚未配置完整（需要 base URL、API key 与模型名）' }))
-    }
-
     try {
       const result = await deps.completer.complete({
         model: current.model,

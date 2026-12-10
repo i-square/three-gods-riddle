@@ -57,6 +57,14 @@ export function isLlmConfigured(config: LlmConfig): boolean {
   return config.mock || (config.baseUrl !== '' && config.apiKey !== '' && config.model !== '')
 }
 
+/**
+ * 实际生效的解析方式。连接信息不齐时自动退回影子解析：
+ * 部署时忘了填语言服务，神明仍然能用最常见的几种问法应个急，而不是一问就报错。
+ */
+export function usesMockParser(config: LlmConfig): boolean {
+  return config.mock || !isLlmConfigured(config)
+}
+
 function readOverride(db: DB): Override {
   const raw = getSetting(db, OVERRIDE_KEY)
   if (!raw) {

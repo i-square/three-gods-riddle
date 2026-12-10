@@ -3,7 +3,7 @@ import { randomBytes } from 'node:crypto'
 import type { QuestionParser } from './llm/parser'
 import { LlmQuestionParser, MockQuestionParser } from './llm/parser'
 import { OpenAiChatCompleter, type ChatCompleter } from './llm/client'
-import { isLlmConfigured, resolveLlmConfig, type LlmConfig } from './llm/settings'
+import { resolveLlmConfig, usesMockParser, type LlmConfig } from './llm/settings'
 import type { Config } from './config'
 import type { DB } from './db/database'
 import { findUser, insertUser } from './db/users'
@@ -50,7 +50,7 @@ export function createRuntimeParser(
   const mock = new MockQuestionParser()
   return {
     parse(question) {
-      return resolveLlmConfig(db, baseline).current.mock
+      return usesMockParser(resolveLlmConfig(db, baseline).current)
         ? mock.parse(question)
         : llm.parse(question)
     },
@@ -59,8 +59,8 @@ export function createRuntimeParser(
 
 export function describeLlmSetup(db: DB, baseline: LlmConfig): string {
   const current = resolveLlmConfig(db, baseline).current
-  if (current.mock) {
-    return '影子解析模式（不访问外部服务）'
+  if (usesMockParser(current)) {
+    return current.mock ? '影子解析模式（不访问外部服务）' : '影子解析模式（语言服务未配置）'
   }
-  return isLlmConfigured(current) ? `${current.baseUrl} · ${current.model}` : '未配置'
+  return `${current.baseUrl} · ${current.model}`
 }

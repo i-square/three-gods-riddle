@@ -4,7 +4,7 @@ import type { Ready } from '@three-gods/shared'
 import { Hono } from 'hono'
 import { integer, type Row } from '../../db/database'
 import { setSetting } from '../../db/settings'
-import { isLlmConfigured, resolveLlmConfig } from '../../llm/settings'
+import { resolveLlmConfig, usesMockParser } from '../../llm/settings'
 import type { AppDeps } from '../deps'
 
 type Check = { status: 'ok' | 'warning' | 'error'; detail: string }
@@ -40,11 +40,12 @@ export function createSystemRoutes(deps: AppDeps): Hono {
     }
 
     const llm = resolveLlmConfig(deps.db, deps.llmBaseline).current
-    checks.llm = llm.mock
-      ? { status: 'ok', detail: '影子解析模式（不访问外部服务）' }
-      : isLlmConfigured(llm)
-        ? { status: 'ok', detail: `已配置：${llm.model}` }
-        : { status: 'warning', detail: '未配置语言服务：神明将无法回应' }
+    checks.llm = usesMockParser(llm)
+      ? {
+          status: 'ok',
+          detail: llm.mock ? '影子解析模式（不访问外部服务）' : '影子解析模式（语言服务未配置）',
+        }
+      : { status: 'ok', detail: `已配置：${llm.model}` }
 
     checks.frontend =
       deps.staticDir !== null && existsSync(path.join(deps.staticDir, 'index.html'))
