@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#04050a" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="description" content="三神之谜——史上最难逻辑谜题的沉浸式 3D 网页游戏。三位神明只用 Ja 与 Da 作答，你能用三个问题辨明祂们吗？" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>三神之谜 · The Hardest Logic Puzzle Ever</title>
+    <style>
+      html, body { margin: 0; background: #04050a; color: #ece5d4; min-height: 100%; }
+      #boot { position: fixed; inset: 0; display: grid; place-items: center; font: 500 14px/1.6 serif; letter-spacing: .5em; color: #d4ae63; opacity: 0; animation: boot-in 1.2s ease-out .35s forwards; }
+      @keyframes boot-in { to { opacity: .85; } }
+    </style>
+  </head>
+  <body>
+    <div id="root"><div id="boot">三神之谜</div></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

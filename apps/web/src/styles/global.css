@@ -1,0 +1,605 @@
+@import 'tailwindcss';
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   设计令牌
+   气质：午夜神殿。近黑的靛蓝底色、骨白正文、鎏金细线。
+   三位神各有一个标识色；"真理 / 谎言 / 随机"另有揭晓时才使用的身份色。
+   ═══════════════════════════════════════════════════════════════════════════ */
+@theme {
+  --color-ink-950: #04050a;
+  --color-ink-900: #070910;
+  --color-ink-800: #0c101b;
+  --color-ink-700: #141a29;
+  --color-bone: #ece5d4;
+  --color-bone-dim: #b9b3a4;
+  --color-mist: #8a92a6;
+  --color-gold: #d4ae63;
+  --color-gold-bright: #f4dda0;
+  --color-god-a: #7cc9ff;
+  --color-god-b: #7deec3;
+  --color-god-c: #d2a4ff;
+  --color-true: #ffe9a6;
+  --color-false: #ff5468;
+  --color-random: #b18cff;
+  --font-display:
+    'Cinzel Variable', 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'STSong', serif;
+  --font-serif: 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', serif;
+  --font-body:
+    -apple-system, BlinkMacSystemFont, 'PingFang SC', 'HarmonyOS Sans SC', 'Microsoft YaHei',
+    'Noto Sans SC', system-ui, sans-serif;
+
+  --animate-fade-up: fade-up 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-spin-slow: spin 42s linear infinite;
+  --animate-spin-reverse: spin 64s linear infinite reverse;
+  --animate-pulse-gold: pulse-gold 3.4s ease-in-out infinite;
+  --animate-breathe: breathe 6s ease-in-out infinite;
+}
+
+:root {
+  color-scheme: dark;
+  --line: color-mix(in srgb, var(--color-gold) 24%, transparent);
+  --line-strong: color-mix(in srgb, var(--color-gold) 52%, transparent);
+  --veil: rgb(6 8 14 / 0.74);
+  --veil-heavy: rgb(5 7 12 / 0.9);
+  --glow-gold: 0 0 24px color-mix(in srgb, var(--color-gold) 38%, transparent);
+  --radius: 4px;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   组件类
+   放在 components 层：工具类（hidden、w-full、text-base……）可以照常覆盖它们。
+   ═══════════════════════════════════════════════════════════════════════════ */
+@layer components {
+  /* ─── 基础 ─────────────────────────────────────────────────────────────── */
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    margin: 0;
+    overflow: hidden;
+    background: var(--color-ink-950);
+    color: var(--color-bone);
+    font-family: var(--font-body);
+    font-size: 15px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    overscroll-behavior: none;
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--color-gold) 34%, transparent);
+    color: #fff8e6;
+  }
+
+  :focus-visible {
+    outline: 1px solid var(--line-strong);
+    outline-offset: 3px;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--color-gold) 40%, transparent) transparent;
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: color-mix(in srgb, var(--color-gold) 40%, transparent);
+    border-radius: 999px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .font-display {
+    font-family: var(--font-display);
+  }
+
+  .font-serif {
+    font-family: var(--font-serif);
+  }
+
+  /* 没有 WebGL 时的平面背景：一束自下方升起的冷光，暗示神像所在的位置 */
+  .backdrop-flat {
+    background:
+      radial-gradient(ellipse 22% 34% at 21% 74%, rgb(124 201 255 / 0.2), transparent 70%),
+      radial-gradient(ellipse 22% 34% at 50% 72%, rgb(125 238 195 / 0.2), transparent 70%),
+      radial-gradient(ellipse 22% 34% at 79% 74%, rgb(210 164 255 / 0.2), transparent 70%),
+      radial-gradient(ellipse 70% 46% at 50% 84%, #173152 0%, #0a1226 46%, transparent 100%),
+      linear-gradient(180deg, #04050a 0%, #060912 60%, #04050a 100%);
+  }
+
+  /* ─── 版式辅助 ──────────────────────────────────────────────────────────── */
+  .kicker {
+    font-family: var(--font-display);
+    font-size: 11px;
+    letter-spacing: 0.34em;
+    text-transform: uppercase;
+    color: var(--color-gold);
+  }
+
+  .title-display {
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--color-bone);
+    text-shadow: 0 2px 30px rgb(0 0 0 / 0.6);
+  }
+
+  .numeral {
+    font-family: var(--font-display);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.04em;
+  }
+
+  /* 上下两道渐变遮罩，保证叠在 3D 画面上的文字可读 */
+  .scrim {
+    pointer-events: none;
+    position: absolute;
+    inset-inline: 0;
+    z-index: 1;
+  }
+  .scrim-top {
+    top: 0;
+    height: 20vh;
+    background: linear-gradient(
+      180deg,
+      rgb(4 5 10 / 0.86) 0%,
+      rgb(4 5 10 / 0.42) 42%,
+      transparent 100%
+    );
+  }
+  .scrim-bottom {
+    bottom: 0;
+    height: 38vh;
+    background: linear-gradient(
+      0deg,
+      rgb(4 5 10 / 0.92) 0%,
+      rgb(4 5 10 / 0.5) 46%,
+      transparent 100%
+    );
+  }
+
+  /* ─── 面板：暗色磨砂 + 鎏金边线 + 四角饰件 ─────────────────────────────── */
+  .panel {
+    position: relative;
+    background: linear-gradient(180deg, rgb(13 17 27 / 0.82) 0%, rgb(6 8 14 / 0.9) 100%);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    backdrop-filter: blur(16px) saturate(115%);
+    -webkit-backdrop-filter: blur(16px) saturate(115%);
+    box-shadow:
+      0 28px 70px rgb(0 0 0 / 0.6),
+      inset 0 1px 0 rgb(255 255 255 / 0.045);
+  }
+
+  .panel-ornate::before,
+  .panel-ornate::after {
+    content: '';
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    pointer-events: none;
+    border: 1px solid var(--line-strong);
+    transition: border-color 0.5s var(--ease-out);
+  }
+  .panel-ornate::before {
+    top: -1px;
+    left: -1px;
+    border-right: 0;
+    border-bottom: 0;
+  }
+  .panel-ornate::after {
+    right: -1px;
+    bottom: -1px;
+    border-left: 0;
+    border-top: 0;
+  }
+
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--color-gold);
+  }
+  .divider::before,
+  .divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--line-strong), transparent);
+  }
+  .divider-diamond {
+    width: 6px;
+    height: 6px;
+    transform: rotate(45deg);
+    background: var(--color-gold);
+    box-shadow: var(--glow-gold);
+  }
+
+  /* ─── 按钮 ──────────────────────────────────────────────────────────────── */
+  .btn {
+    --btn-fg: var(--color-bone);
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 42px;
+    padding: 0 22px;
+    font-family: var(--font-display);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.26em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--btn-fg);
+    background: rgb(12 16 27 / 0.6);
+    border: 1px solid var(--line-strong);
+    border-radius: 2px;
+    transition:
+      background-color 0.25s,
+      border-color 0.25s,
+      color 0.25s,
+      box-shadow 0.35s,
+      transform 0.2s var(--ease-out);
+  }
+  .btn:hover:not(:disabled) {
+    border-color: var(--color-gold-bright);
+    color: var(--color-gold-bright);
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--color-gold) 30%, transparent),
+      var(--glow-gold);
+  }
+  .btn:active:not(:disabled) {
+    transform: translateY(1px) scale(0.99);
+  }
+  .btn:disabled {
+    opacity: 0.42;
+  }
+
+  .btn-primary {
+    --btn-fg: #1a1206;
+    background: linear-gradient(180deg, #f1d793 0%, #c79c4b 100%);
+    border-color: #f6e3ae;
+    box-shadow:
+      0 10px 34px color-mix(in srgb, var(--color-gold) 34%, transparent),
+      inset 0 1px 0 rgb(255 255 255 / 0.55);
+  }
+  .btn-primary:hover:not(:disabled) {
+    color: #0d0801;
+    background: linear-gradient(180deg, #fbe9b8 0%, #d9ad5b 100%);
+    box-shadow:
+      0 14px 44px color-mix(in srgb, var(--color-gold) 48%, transparent),
+      inset 0 1px 0 rgb(255 255 255 / 0.7);
+  }
+
+  .btn-ghost {
+    border-color: transparent;
+    background: transparent;
+  }
+  .btn-ghost:hover:not(:disabled) {
+    border-color: var(--line);
+    box-shadow: none;
+  }
+
+  .btn-danger:hover:not(:disabled) {
+    border-color: var(--color-false);
+    color: var(--color-false);
+    box-shadow: 0 0 20px color-mix(in srgb, var(--color-false) 30%, transparent);
+  }
+
+  .icon-btn {
+    display: inline-grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    color: var(--color-bone-dim);
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 2px;
+    transition:
+      color 0.2s,
+      border-color 0.2s,
+      background-color 0.2s;
+  }
+  .icon-btn:hover,
+  .icon-btn[data-active='true'] {
+    color: var(--color-gold-bright);
+    border-color: var(--line);
+    background: rgb(212 174 99 / 0.07);
+  }
+
+  /* ─── 表单 ──────────────────────────────────────────────────────────────── */
+  .field {
+    display: grid;
+    gap: 6px;
+  }
+  .field-label {
+    font-family: var(--font-display);
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--color-mist);
+  }
+  .input {
+    width: 100%;
+    height: 44px;
+    padding: 0 14px;
+    color: var(--color-bone);
+    background: rgb(4 6 11 / 0.7);
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    font: inherit;
+    font-size: 15px;
+    transition:
+      border-color 0.25s,
+      box-shadow 0.3s;
+  }
+  .input::placeholder {
+    color: rgb(138 146 166 / 0.75);
+  }
+  .input:focus {
+    outline: none;
+    border-color: var(--line-strong);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-gold) 12%, transparent);
+  }
+  .input[aria-invalid='true'] {
+    border-color: color-mix(in srgb, var(--color-false) 70%, transparent);
+  }
+  textarea.input {
+    height: auto;
+    padding: 10px 14px;
+    resize: vertical;
+  }
+
+  /* ─── 可选项：问数模式、身份指派等共用的选择块 ─────────────────────────── */
+  /* 选中色跟随 `--choice-color`，不设则为鎏金 */
+  .choice {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    text-align: left;
+    color: var(--color-bone-dim);
+    background: rgb(4 6 11 / 0.5);
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    transition:
+      border-color 0.25s,
+      background-color 0.25s,
+      color 0.25s,
+      box-shadow 0.35s;
+  }
+  .choice:hover:not(:disabled) {
+    border-color: var(--line-strong);
+    color: var(--color-bone);
+  }
+  .choice[aria-pressed='true'] {
+    color: var(--color-bone);
+    border-color: color-mix(in srgb, var(--choice-color, var(--color-gold)) 72%, transparent);
+    background: color-mix(in srgb, var(--choice-color, var(--color-gold)) 13%, rgb(4 6 11 / 0.72));
+    box-shadow: 0 0 26px color-mix(in srgb, var(--choice-color, var(--color-gold)) 20%, transparent);
+  }
+  .choice:disabled {
+    opacity: 0.32;
+  }
+
+  /* 键帽 */
+  .kbd {
+    display: inline-grid;
+    place-items: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    font-family: var(--font-display);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--color-mist);
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    background: rgb(255 255 255 / 0.03);
+  }
+
+  /* 小标签：状态、来源、计数 */
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 8px;
+    font-family: var(--font-display);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--color-mist);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: rgb(4 6 11 / 0.55);
+  }
+
+  /* 数字瓦片：统计面板里的大数字 */
+  .stat {
+    display: grid;
+    gap: 2px;
+    padding: 16px 18px;
+    border: 1px solid var(--line);
+    background: linear-gradient(180deg, rgb(13 17 27 / 0.6), rgb(6 8 14 / 0.75));
+  }
+  .stat__value {
+    font-family: var(--font-display);
+    font-size: 28px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.15;
+    color: var(--color-bone);
+    text-shadow: 0 0 26px rgb(212 174 99 / 0.25);
+  }
+  .stat__value--accent {
+    color: var(--color-gold-bright);
+  }
+
+  /* ─── 徽记 ──────────────────────────────────────────────────────────────── */
+  .sigil {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    border-radius: 999px;
+    border: 1px solid currentColor;
+    box-shadow:
+      inset 0 0 12px color-mix(in srgb, currentColor 22%, transparent),
+      0 0 14px color-mix(in srgb, currentColor 22%, transparent);
+  }
+
+  /* 旋转的双环符文 */
+  .sigil-ring {
+    position: relative;
+    display: grid;
+    place-items: center;
+    border-radius: 999px;
+    border: 1px solid var(--line-strong);
+  }
+  .sigil-ring::before {
+    content: '';
+    position: absolute;
+    inset: -7px;
+    border-radius: 999px;
+    border: 1px dashed var(--line);
+    animation: var(--animate-spin-slow);
+  }
+  .sigil-ring::after {
+    content: '';
+    position: absolute;
+    inset: -14px;
+    border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--color-gold) 10%, transparent);
+    animation: var(--animate-spin-reverse);
+  }
+}
+
+/* ─── 动画 ──────────────────────────────────────────────────────────────── */
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes pulse-gold {
+  0%,
+  100% {
+    opacity: 0.62;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.85;
+  }
+  50% {
+    transform: translateY(-6px);
+    opacity: 1;
+  }
+}
+
+@keyframes answer-in {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.5);
+    filter: blur(16px);
+    letter-spacing: 0.7em;
+  }
+  22% {
+    opacity: 1;
+    filter: blur(0);
+    letter-spacing: 0.3em;
+  }
+  70% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -56%) scale(0.96);
+    letter-spacing: 0.34em;
+  }
+}
+
+@keyframes shimmer {
+  to {
+    background-position: 200% 0;
+  }
+}
+
+@keyframes hue-turn {
+  to {
+    filter: hue-rotate(360deg);
+  }
+}
+
+@keyframes ember {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-3px) scale(1.12);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ─── 无障碍：仅屏幕阅读器可见 ─────────────────────────────────────────── */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

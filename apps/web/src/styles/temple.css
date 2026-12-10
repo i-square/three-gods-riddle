@@ -1,0 +1,264 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   神殿界面的专属样式：叠在 3D 画面之上的 HUD。
+   原则：能不挡画面就不挡——面板贴边、文字短、按钮只在需要时出现。
+   ═══════════════════════════════════════════════════════════════════════════ */
+@layer components {
+  /* ─── 神像的挂点 ────────────────────────────────────────────────────────
+     3D 场景每帧把面具旁的两个位置投影成屏幕坐标，写成 --label-x/y 与 --word-x/y。
+     容器铺满视口但不拦截指针；名牌与神谕词各停在各自的坐标上。 */
+  .god-anchor {
+    position: fixed;
+    inset: 0;
+    z-index: 15;
+    pointer-events: none;
+    transition: opacity 0.6s var(--ease-out);
+  }
+  .god-anchor[data-visible='false'] {
+    opacity: 0;
+  }
+
+  /* 名牌：一枚菱形印加上名字，停在面具右上方，用一道渐隐的引线指回去 */
+  .god-tag {
+    position: absolute;
+    left: var(--label-x, -999px);
+    top: var(--label-y, 0);
+    transform: translateY(-50%);
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 4px 11px 4px 7px;
+    pointer-events: auto;
+    color: var(--god-color);
+    white-space: nowrap;
+    background: rgb(4 5 10 / 0.6);
+    border: 1px solid color-mix(in srgb, currentColor 24%, transparent);
+    backdrop-filter: blur(6px);
+    transition:
+      background-color 0.3s,
+      border-color 0.3s;
+  }
+  .god-tag::before {
+    content: '';
+    position: absolute;
+    right: 100%;
+    top: 50%;
+    width: 30px;
+    height: 1px;
+    background: linear-gradient(270deg, currentColor, transparent);
+    opacity: 0.7;
+  }
+  .god-tag:disabled {
+    cursor: default;
+  }
+  .god-tag__diamond {
+    display: grid;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+    transform: rotate(45deg);
+    border: 1px solid currentColor;
+    background: color-mix(in srgb, currentColor 14%, rgb(4 5 10 / 0.8));
+    box-shadow: 0 0 14px color-mix(in srgb, currentColor 35%, transparent);
+    transition:
+      background-color 0.3s,
+      box-shadow 0.3s;
+  }
+  .god-tag__diamond > span {
+    transform: rotate(-45deg);
+    font-family: var(--font-display);
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .god-tag__text {
+    font-family: var(--font-display);
+    font-size: 11px;
+    letter-spacing: 0.22em;
+    color: var(--color-bone-dim);
+    text-shadow: 0 1px 8px rgb(0 0 0 / 0.9);
+    transition: color 0.3s;
+  }
+  .god-tag:not(:disabled):hover .god-tag__diamond,
+  .god-tag[data-focus='true'] .god-tag__diamond {
+    background: color-mix(in srgb, currentColor 38%, rgb(4 5 10 / 0.8));
+    box-shadow: 0 0 20px color-mix(in srgb, currentColor 65%, transparent);
+  }
+  .god-tag[data-focus='true'] {
+    background: rgb(4 5 10 / 0.84);
+    border-color: color-mix(in srgb, currentColor 62%, transparent);
+  }
+  .god-tag[data-focus='true'] .god-tag__text {
+    color: var(--color-bone);
+  }
+
+  /* ─── 神明开口：浮现在面具左上方、又渐渐消散的那个词 ───────────────────── */
+  .answer-word {
+    position: absolute;
+    left: var(--word-x, -999px);
+    top: var(--word-y, 0);
+    font-family: var(--font-display);
+    font-size: clamp(64px, 9vw, 124px);
+    font-weight: 700;
+    line-height: 1;
+    color: var(--god-color);
+    text-shadow:
+      0 0 18px color-mix(in srgb, var(--god-color) 75%, transparent),
+      0 0 70px color-mix(in srgb, var(--god-color) 55%, transparent);
+    animation: answer-in 2.8s var(--ease-out) forwards;
+    pointer-events: none;
+    user-select: none;
+  }
+  /* 系统开启了「减少动态效果」时没有动画可依赖：静止停留片刻，到点再消失 */
+  .answer-word--still {
+    animation: none;
+    opacity: 1;
+    transform: translate(-50%, -50%);
+  }
+  .answer-word--silence {
+    font-size: clamp(40px, 5vw, 66px);
+    color: var(--color-bone-dim);
+    text-shadow: 0 0 30px rgb(138 146 166 / 0.5);
+    letter-spacing: 0.3em;
+  }
+
+  /* ─── 剩余问题：一排会熄灭的光珠 ───────────────────────────────────────── */
+  .orb {
+    position: relative;
+    width: 14px;
+    height: 14px;
+    transform: rotate(45deg);
+    border: 1px solid color-mix(in srgb, var(--color-gold) 55%, transparent);
+    background: color-mix(in srgb, var(--color-gold) 30%, transparent);
+    box-shadow: 0 0 16px color-mix(in srgb, var(--color-gold) 55%, transparent);
+    animation: var(--animate-pulse-gold);
+    transition: all 0.6s var(--ease-out);
+  }
+  .orb--spent {
+    background: transparent;
+    border-color: rgb(212 174 99 / 0.22);
+    box-shadow: none;
+    animation: none;
+    transform: rotate(45deg) scale(0.72);
+  }
+  .orb--last {
+    animation-duration: 1.2s;
+  }
+
+  /* ─── 神谕录 ────────────────────────────────────────────────────────────── */
+  .log-entry {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 12px;
+    align-items: start;
+    padding: 12px 2px;
+    border-bottom: 1px solid rgb(212 174 99 / 0.12);
+    animation: var(--animate-fade-up);
+  }
+  .log-entry__word {
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    line-height: 1.1;
+    color: var(--god-color);
+    text-shadow: 0 0 18px color-mix(in srgb, var(--god-color) 60%, transparent);
+  }
+
+  /* ─── 推演步骤 ──────────────────────────────────────────────────────────── */
+  .trace-step {
+    position: relative;
+    padding-left: 18px;
+    font-size: 13.5px;
+    line-height: 1.75;
+    color: var(--color-bone-dim);
+  }
+  .trace-step::before {
+    content: '';
+    position: absolute;
+    left: 2px;
+    top: 10px;
+    width: 5px;
+    height: 5px;
+    transform: rotate(45deg);
+    background: var(--color-gold);
+    opacity: 0.7;
+  }
+  .trace-step--conclusion {
+    color: var(--color-bone);
+  }
+  .trace-step--conclusion::before {
+    background: var(--color-gold-bright);
+    box-shadow: var(--glow-gold);
+    opacity: 1;
+  }
+
+  /* ─── 随机之神：颜色缓缓流转 ────────────────────────────────────────────── */
+  .role-random {
+    animation: hue-turn 9s linear infinite;
+  }
+
+  /* ─── 文字像被点亮一样浮现 ─────────────────────────────────────────────── */
+  .ink-reveal {
+    animation: ink-reveal 1.8s var(--ease-out) both;
+  }
+  @keyframes ink-reveal {
+    from {
+      opacity: 0;
+      filter: blur(14px);
+      letter-spacing: 0.5em;
+    }
+    to {
+      opacity: 1;
+      filter: blur(0);
+      letter-spacing: 0.08em;
+    }
+  }
+
+  /* ─── 侧面板 ────────────────────────────────────────────────────────────── */
+  .side-panel {
+    position: fixed;
+    top: 72px;
+    right: 16px;
+    bottom: 16px;
+    z-index: 30;
+    width: min(400px, calc(100vw - 32px));
+    overflow-y: auto;
+    animation: var(--animate-fade-up);
+  }
+
+  /* 开场：从一片黑里亮起标题，再散去。整面幕布是一个按钮，点一下即可跳过 */
+  .intro-veil {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    text-align: center;
+    color: var(--color-bone);
+    background: var(--color-ink-950);
+    border: 0;
+    animation: intro-veil 3.4s ease-in-out forwards;
+    cursor: pointer;
+  }
+  .intro-veil--out {
+    animation: intro-veil-out 0.5s ease-in forwards;
+  }
+  @keyframes intro-veil-out {
+    to {
+      opacity: 0;
+      visibility: hidden;
+    }
+  }
+  @keyframes intro-veil {
+    0% {
+      opacity: 1;
+    }
+    62% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      visibility: hidden;
+    }
+  }
+}
