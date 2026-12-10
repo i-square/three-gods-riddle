@@ -1,0 +1,14 @@
+{
+  "name": "@three-gods/shared",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "三神之谜：前后端共享的接口契约（zod schema 与推导类型）",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "types": "./src/index.ts",
+  "dependencies": {
+    "zod": "^4.6.7"
+  }
+}

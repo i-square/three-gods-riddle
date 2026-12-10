@@ -1,0 +1,14 @@
+{
+  "name": "@three-gods/oracle",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "三神之谜：神谕内核——命题演算、三值求值、应答算法与推演解释（纯函数，前后端通用）",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "types": "./src/index.ts",
+  "dependencies": {
+    "zod": "^4.6.7"
+  }
+}
