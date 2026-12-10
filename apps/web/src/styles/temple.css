@@ -30,9 +30,8 @@
     pointer-events: auto;
     color: var(--god-color);
     white-space: nowrap;
-    background: rgb(4 5 10 / 0.6);
+    background: rgb(4 5 10 / 0.72);
     border: 1px solid color-mix(in srgb, currentColor 24%, transparent);
-    backdrop-filter: blur(6px);
     transition:
       background-color 0.3s,
       border-color 0.3s;

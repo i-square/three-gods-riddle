@@ -53,7 +53,7 @@ export function Modal({
 
   return (
     <div
-      className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-ink-950/70 p-4 backdrop-blur-[6px] animate-fade-up"
+      className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-ink-950/80 p-4 animate-fade-up"
       onPointerDown={(event) => {
         if (dismissable && event.target === event.currentTarget) {
           onClose()

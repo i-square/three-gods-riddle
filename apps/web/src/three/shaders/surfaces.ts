@@ -128,10 +128,11 @@ export const SKY_FRAGMENT = /* glsl */ `
       f.z
     );
   }
+  // 三层已足够表现星云的团块；星空背景铺满全屏，少了这一层迭代能省下可观的填充率。
   float fbm(vec3 p) {
     float v = 0.0;
     float a = 0.5;
-    for (int i = 0; i < 4; i++) {
+    for (int i = 0; i < 3; i++) {
       v += a * noise(p);
       p *= 2.1;
       a *= 0.5;

@@ -68,14 +68,29 @@ const HOOD: Profile = [
   [0.0, 6.76],
 ]
 
-/** 双臂在胸前交叠（起点在肩，终点在手）；第二只手握着杖，杖就竖在这只手的位置。 */
-const ARMS: readonly [Point3, Point3, Point3, Point3] = [
-  [-0.95, 4.42, 0.22],
-  [0.52, 3.3, 0.82],
-  [0.95, 4.42, 0.28],
-  [-0.88, 3.52, 0.74],
-]
-const STAFF_BASE: Point3 = [ARMS[3][0], 0.05, ARMS[3][2] + 0.03]
+/**
+ * 双臂都落在长袍表面之外，肘部向前弯出：
+ * 左臂垂在身侧、手握住法杖；右臂横过胸前，手停在心口。
+ * 每段袖子都是一根从肩到肘、再从肘到手的圆柱，肘与手各有一颗球把接缝盖住，
+ * 这样手臂不会像旧版那样一半埋进袍子里、只剩拳头悬在外面。
+ */
+interface ArmPose {
+  shoulder: Point3
+  elbow: Point3
+  hand: Point3
+}
+
+const LEFT_ARM: ArmPose = {
+  shoulder: [-0.95, 4.38, 0.52],
+  elbow: [-0.92, 3.78, 1.02],
+  hand: [-0.9, 3.45, 0.86],
+}
+const RIGHT_ARM: ArmPose = {
+  shoulder: [0.95, 4.38, 0.52],
+  elbow: [0.7, 3.82, 1.14],
+  hand: [-0.12, 3.52, 1.18],
+}
+const STAFF_BASE: Point3 = [LEFT_ARM.hand[0], 0.05, LEFT_ARM.hand[2]]
 const CAPE_PLEATS = 26
 
 /** 取出几何体上的顶点属性；类型上它可能不存在，取不到就是写错了代码。 */
@@ -203,7 +218,7 @@ function limb(from: Point3, to: Point3, radiusFrom: number, radiusTo: number): L
   const span = end.clone().sub(start)
   const length = span.length()
   return {
-    geometry: new CylinderGeometry(radiusTo, radiusFrom, length, 24, 1),
+    geometry: new CylinderGeometry(radiusTo, radiusFrom, length, 16, 1),
     from: start,
     to: end,
     position: start.clone().add(end).multiplyScalar(0.5),
@@ -242,6 +257,13 @@ function sculptMask(): SphereGeometry {
   return geometry
 }
 
+/** 一条完整的手臂：两段袖子、三个关节位。 */
+export interface Arm {
+  upper: Limb
+  fore: Limb
+  pose: ArmPose
+}
+
 export interface Figure {
   robe: BufferGeometry
   cape: BufferGeometry
@@ -255,13 +277,14 @@ export interface Figure {
   /** 一个单位球，压扁后用作发光的眼缝。 */
   eye: SphereGeometry
   shoulder: SphereGeometry
+  elbow: SphereGeometry
   fist: SphereGeometry
   collar: TorusGeometry
   upperBand: TorusGeometry
   wristBand: TorusGeometry
   staff: CylinderGeometry
   staffCap: CylinderGeometry
-  arms: readonly [Limb, Limb]
+  arms: readonly [Arm, Arm]
   staffBase: Point3
   materials: {
     robe: MeshStandardMaterial
@@ -270,6 +293,14 @@ export interface Figure {
     mask: MeshStandardMaterial
     /** 额间的印记。 */
     mark: MeshBasicMaterial
+  }
+}
+
+function makeArm(pose: ArmPose): Arm {
+  return {
+    pose,
+    upper: limb(pose.shoulder, pose.elbow, 0.25, 0.19),
+    fore: limb(pose.elbow, pose.hand, 0.19, 0.15),
   }
 }
 
@@ -320,14 +351,15 @@ export function getFigure(): Figure {
     hoodTrim: createHoodTrim(),
     mask: sculptMask(),
     eye: new SphereGeometry(1, 24, 12),
-    shoulder: new SphereGeometry(0.22, 24, 16),
-    fist: new SphereGeometry(0.165, 20, 14),
+    shoulder: new SphereGeometry(0.24, 24, 16),
+    elbow: new SphereGeometry(0.185, 20, 14),
+    fist: new SphereGeometry(0.16, 20, 14),
     collar: new TorusGeometry(0.45, 0.045, 12, 64),
-    upperBand: new TorusGeometry(0.235, 0.028, 10, 40),
-    wristBand: new TorusGeometry(0.185, 0.028, 10, 40),
+    upperBand: new TorusGeometry(0.2, 0.028, 10, 40),
+    wristBand: new TorusGeometry(0.16, 0.026, 10, 40),
     staff: new CylinderGeometry(0.032, 0.04, 5.3, 14),
     staffCap: new CylinderGeometry(0.075, 0.05, 0.1, 14),
-    arms: [limb(ARMS[0], ARMS[1], 0.26, 0.16), limb(ARMS[2], ARMS[3], 0.26, 0.16)],
+    arms: [makeArm(LEFT_ARM), makeArm(RIGHT_ARM)],
     staffBase: STAFF_BASE,
     materials: {
       robe: new MeshStandardMaterial({

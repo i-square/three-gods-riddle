@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 import { useUiStore } from '@/state/uiStore'
+import { useSceneStore } from './sceneStore'
 
 let cachedSoftware: boolean | null = null
 
@@ -22,12 +23,32 @@ export function isSoftwareRenderer(): boolean {
   return cachedSoftware
 }
 
+/** 当前应采用的渲染档位：后期是否开启、是否用电影感（景深）后期、DPR 上限。 */
+export interface RenderProfile {
+  effects: boolean
+  cinematic: boolean
+  dpr: number | [number, number]
+}
+
 /**
- * 是否应当退回轻量渲染：用户选了低画质，或者这台机器只有软件渲染。
- * 轻量模式下关闭后期特效与镜面反射——画面朴素一些，但保证流畅、功能不减。
+ * 根据用户的画质选择与运行时自适应档位，给出实际渲染参数。
+ * auto 模式下默认 balanced；帧率稳定后再升到 full，掉帧则降级，见 AdaptiveQuality。
  */
-export function useLiteQuality(): boolean {
+export function useRenderProfile(): RenderProfile {
   const quality = useUiStore((state) => state.quality)
+  const tier = useSceneStore((state) => state.renderTier)
   const software = useMemo(() => isSoftwareRenderer(), [])
-  return quality === 'low' || (quality === 'auto' && software)
+
+  return useMemo<RenderProfile>(() => {
+    if (quality === 'low' || (quality === 'auto' && software)) {
+      return { effects: false, cinematic: false, dpr: 1 }
+    }
+    if (quality === 'high' || tier === 'full') {
+      return { effects: true, cinematic: true, dpr: [1, 1.5] }
+    }
+    if (tier === 'balanced') {
+      return { effects: true, cinematic: false, dpr: [1, 1.25] }
+    }
+    return { effects: false, cinematic: false, dpr: 1 }
+  }, [quality, software, tier])
 }

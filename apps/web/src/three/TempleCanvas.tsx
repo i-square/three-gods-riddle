@@ -1,7 +1,8 @@
 import { Canvas, useThree } from '@react-three/fiber'
 import { Component, Suspense, lazy, useEffect, useRef, type ErrorInfo, type ReactNode } from 'react'
+import { AdaptiveQuality } from './AdaptiveQuality'
 import { Effects } from './Effects'
-import { useLiteQuality } from './quality'
+import { useRenderProfile } from './quality'
 
 /** 场景体量大，单独成块按需加载。 */
 const Scene = lazy(() => import('./Scene').then((module) => ({ default: module.Scene })))
@@ -77,14 +78,14 @@ interface TempleCanvasProps {
 }
 
 export function TempleCanvas({ onFailure }: TempleCanvasProps) {
-  const lite = useLiteQuality()
+  const profile = useRenderProfile()
 
   return (
     <CanvasBoundary onFailure={onFailure}>
       <Canvas
         aria-hidden="true"
         className="!absolute !inset-0"
-        dpr={lite ? 1 : [1, 1.75]}
+        dpr={profile.dpr}
         // 站位由 CameraRig 在第一帧接管；这里只需要一组合法的初始值
         camera={{ fov: 46, near: 0.1, far: 600, position: [0, 9.5, 22] }}
         gl={{
@@ -101,14 +102,15 @@ export function TempleCanvas({ onFailure }: TempleCanvasProps) {
         }}
       >
         <ContextLossGuard onLost={onFailure} />
+        <AdaptiveQuality />
         <Suspense fallback={null}>
           <Scene />
         </Suspense>
-        {lite ? null : (
+        {profile.effects ? (
           <Suspense fallback={null}>
-            <Effects />
+            <Effects cinematic={profile.cinematic} />
           </Suspense>
-        )}
+        ) : null}
       </Canvas>
     </CanvasBoundary>
   )
