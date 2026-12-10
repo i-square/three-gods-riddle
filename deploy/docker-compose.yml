@@ -1,60 +1,38 @@
+# 固定 compose 项目名：默认会取目录名 `deploy`，容易和其他项目的 `deploy/` 目录撞名，
+# 两个项目被 compose 当成同一个，互相把对方容器视为「孤儿」。
+#
+# 所有 `docker compose` 命令都在 deploy/ 目录下执行。不要随手加 `--remove-orphans`：
+# 一旦撞名，带上它会连带删掉另一个项目的容器。
+name: 3gods
+
 services:
-  backend:
+  app:
     build:
       context: ..
-      dockerfile: Dockerfile
-    container_name: 3gods-backend
+      dockerfile: deploy/Dockerfile
+    image: three-gods:2.0
+    container_name: 3gods
     env_file:
       - ./.env
     environment:
-      - DATABASE_URL=sqlite:////app/data/database.db
-      - LOG_FILE=/app/logs/backend.log
-    volumes:
-      - ../app:/app/app:rw
-      - ./data:/app/data:rw
-      - ./logs/backend:/app/logs:rw
-    command: [
-      "uvicorn",
-      "app.main:app",
-      "--host",
-      "0.0.0.0",
-      "--port",
-      "8000",
-      "--reload",
-      "--reload-dir",
-      "/app/app",
-    ]
-    restart: unless-stopped
-    networks:
-      - 3gods_bridge
-    healthcheck:
-      test: ["CMD", "python", "-c", "import requests; requests.get('http://localhost:8000/health', timeout=5)"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-      start_period: 10s
-
-  frontend:
-    image: node:20-alpine
-    container_name: 3gods-frontend
-    working_dir: /app
-    command: ["sh", "-lc", "npm ci --no-audit --no-fund && npm run dev -- --host 0.0.0.0 --port 5173"]
-    environment:
-      - VITE_API_TARGET=http://backend:8000
-    volumes:
-      - ../frontend:/app:rw
-      - frontend_node_modules:/app/node_modules
+      NODE_ENV: production
+      ENVIRONMENT: production
+      HOST: 0.0.0.0
+      PORT: "3000"
+      DATABASE_PATH: /app/data/database.db
     ports:
-      - "3000:5173"
-    depends_on:
-      - backend
+      - "${THREE_GODS_PORT:-3000}:3000"
+    # 数据库放在这里。容器内以 uid 1000 的普通用户运行，宿主机上的 ./data 必须对它可写
+    volumes:
+      - ./data:/app/data
     restart: unless-stopped
-    networks:
-      - 3gods_bridge
-
-volumes:
-  frontend_node_modules:
-
-networks:
-  3gods_bridge:
-    driver: bridge
+    # 不授予任何能力，并禁止提权
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

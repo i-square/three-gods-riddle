@@ -1,0 +1,21 @@
+# 预演环境：用与正式完全相同的镜像和配置，在另一个端口、另一份数据上跑起来。
+# 升级前先在这里验证镜像能启动、数据库迁移能走通，再切换正式环境。
+#
+#   docker compose -f docker-compose.staging.yml up -d --build
+#   curl http://127.0.0.1:8080/api/ready
+#
+# 默认沿用 ./data 的一个副本：首次启动前把正式数据库拷到 ./data-staging 即可
+#   mkdir -p data-staging && cp data/database.db data-staging/
+name: 3gods-staging
+
+services:
+  app:
+    extends:
+      file: docker-compose.yml
+      service: app
+    container_name: 3gods-staging
+    # !override：整体替换而不是追加，否则会与正式环境抢同一个端口、同一份数据
+    ports: !override
+      - "${THREE_GODS_STAGING_PORT:-8080}:3000"
+    volumes: !override
+      - ./data-staging:/app/data
