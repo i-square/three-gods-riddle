@@ -20,7 +20,7 @@ import { createEclipseMaterial, createSkyMaterial } from './shaders/surfaces'
  * 这些东西不参与玩法，却决定了"身在何处"的感受。
  */
 
-const SHARD_COUNT = 34
+const SHARD_COUNT = 20
 
 function Sky() {
   const sky = useMemo(() => createSkyMaterial(), [])
@@ -44,7 +44,7 @@ function Sky() {
       <mesh position={[0, 31, -120]} material={eclipse}>
         <planeGeometry args={[54, 54]} />
       </mesh>
-      <Stars radius={260} depth={140} count={3600} factor={9} saturation={0.35} fade speed={0.5} />
+      <Stars radius={260} depth={140} count={1600} factor={7} saturation={0.35} fade speed={0.5} />
     </>
   )
 }
@@ -115,7 +115,14 @@ function Shards() {
   )
 }
 
-function Brazier({ position }: { position: readonly [number, number, number] }) {
+function Brazier({
+  position,
+  lit,
+}: {
+  position: readonly [number, number, number]
+  /** 只有靠前的两座火盆带实时光；其余靠自发光与粒子表达火焰。 */
+  lit: boolean
+}) {
   const flame = useRef<Group>(null)
   const assets = useMemo(() => {
     const ember = new MeshBasicMaterial({
@@ -165,7 +172,7 @@ function Brazier({ position }: { position: readonly [number, number, number] }) 
       </group>
       <Sparkles
         position={[0, 2.3, 0]}
-        count={26}
+        count={12}
         scale={[0.9, 1.9, 0.9]}
         size={3.4}
         speed={0.5}
@@ -173,7 +180,9 @@ function Brazier({ position }: { position: readonly [number, number, number] }) 
         color="#ffc070"
         noise={1.2}
       />
-      <pointLight position={[0, 2.1, 0]} color="#ff9d4a" intensity={9} distance={9} decay={2} />
+      {lit ? (
+        <pointLight position={[0, 2.1, 0]} color="#ff9d4a" intensity={9} distance={9} decay={2} />
+      ) : null}
     </group>
   )
 }
@@ -192,12 +201,12 @@ export function Atmosphere() {
     <>
       <Sky />
       <Shards />
-      {BRAZIERS.map((position) => (
-        <Brazier key={position.join(',')} position={position} />
+      {BRAZIERS.map((position, index) => (
+        <Brazier key={position.join(',')} position={position} lit={index < 2} />
       ))}
       <Sparkles
         position={[0, 7.5, -4]}
-        count={620}
+        count={320}
         scale={[38, 17, 30]}
         size={2.6}
         speed={0.2}
@@ -207,7 +216,7 @@ export function Atmosphere() {
       />
       <Sparkles
         position={[0, 12, -22]}
-        count={380}
+        count={180}
         scale={[70, 30, 40]}
         size={2.2}
         speed={0.1}

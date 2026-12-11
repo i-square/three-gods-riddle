@@ -9,7 +9,6 @@ import {
   type Group,
   type Mesh,
   type PointLight,
-  type SpotLight,
 } from 'three'
 import type { GodId } from '@three-gods/shared'
 import { audio } from '@/audio/engine'
@@ -117,7 +116,6 @@ export function God({ id }: GodProps) {
   const floorSigil = useRef<Mesh>(null)
   const burst = useRef<Mesh>(null)
   const lamp = useRef<PointLight>(null)
-  const gaze = useRef<SpotLight>(null)
   const anim = useRef<Animation>({
     awake: 0,
     charge: 0,
@@ -130,15 +128,6 @@ export function God({ id }: GodProps) {
   })
   const color = useMemo(() => new Color(accent), [accent])
   const targetColor = useMemo(() => new Color(accent), [accent])
-
-  // 从上方打下来的那束光要照在头部：target 不在场景图里，位置得手动更新
-  useEffect(() => {
-    const light = gaze.current
-    if (light) {
-      light.target.position.set(0, PEDESTAL_HEIGHT + HEAD_HEIGHT - 0.4, 0)
-      light.target.updateMatrixWorld()
-    }
-  }, [])
 
   useFrame((state, delta) => {
     const dt = Math.min(delta, 0.05)
@@ -240,11 +229,8 @@ export function God({ id }: GodProps) {
       (0.07 + a.awake * 0.16 + a.charge * 0.16 + flare * 0.4) * (1 - a.dim * 0.7)
 
     if (lamp.current) {
-      lamp.current.intensity = 5 + a.awake * 8 + a.charge * 5 + flare * 12
+      lamp.current.intensity = 6 + a.awake * 9 + a.charge * 6 + flare * 13
       lamp.current.color.copy(color)
-    }
-    if (gaze.current) {
-      gaze.current.intensity = 120 + a.awake * 60 + flare * 40
     }
 
     if (figure.current) {
@@ -334,26 +320,35 @@ export function God({ id }: GodProps) {
         <mesh geometry={shape.hood} material={stone.cape} />
         <mesh geometry={shape.hoodTrim} material={stone.gold} />
 
-        {/* 交叠在胸前的双臂 */}
+        {/* 双臂：左臂垂在身侧握住法杖，右臂横过胸前；肩、肘、手用球体盖住接缝 */}
         {shape.arms.map((arm, order) => (
           <group key={order}>
-            <group position={arm.position} quaternion={arm.quaternion}>
-              <mesh geometry={arm.geometry} material={stone.robe} />
+            <mesh position={arm.pose.shoulder} geometry={shape.shoulder} material={stone.robe} />
+            <group position={arm.upper.position} quaternion={arm.upper.quaternion}>
+              <mesh geometry={arm.upper.geometry} material={stone.robe} />
               <mesh
-                position={[0, -0.25 * arm.length, 0]}
+                position={[0, 0.32 * arm.upper.length, 0]}
                 rotation={[Math.PI / 2, 0, 0]}
                 geometry={shape.upperBand}
                 material={stone.gold}
               />
+            </group>
+            <mesh position={arm.pose.elbow} geometry={shape.elbow} material={stone.robe} />
+            <group position={arm.fore.position} quaternion={arm.fore.quaternion}>
+              <mesh geometry={arm.fore.geometry} material={stone.robe} />
               <mesh
-                position={[0, 0.3 * arm.length, 0]}
+                position={[0, 0.3 * arm.fore.length, 0]}
                 rotation={[Math.PI / 2, 0, 0]}
                 geometry={shape.wristBand}
                 material={stone.gold}
               />
             </group>
-            <mesh position={arm.from} geometry={shape.shoulder} material={stone.robe} />
-            <mesh position={arm.to} geometry={shape.fist} material={stone.robe} />
+            <mesh
+              position={arm.pose.hand}
+              geometry={shape.fist}
+              scale={[1, 0.86, 0.94]}
+              material={stone.robe}
+            />
           </group>
         ))}
 
@@ -425,25 +420,15 @@ export function God({ id }: GodProps) {
         <planeGeometry args={[7.2, 7.2]} />
       </mesh>
 
-      {/* 面前一盏神色的灯：从下方托起面具与衣褶 */}
+      {/* 面前一盏神色的灯：从下方托起面具与衣褶。顶上那束光由光柱着色器与场景方向光表达，
+          不再额外放聚光灯——每多一盏实时光，所有 PBR 材质的片元着色都会贵一截。 */}
       <pointLight
         ref={lamp}
         position={[0, PEDESTAL_HEIGHT + 4.7, 2.1]}
         color={assets.light}
-        intensity={5}
-        distance={16}
+        intensity={6}
+        distance={14}
         decay={2}
-      />
-      {/* 从上方落下的一束冷光：对应画面里的光柱 */}
-      <spotLight
-        ref={gaze}
-        position={[0, PEDESTAL_HEIGHT + 10.5, 2.4]}
-        angle={0.36}
-        penumbra={1}
-        intensity={120}
-        distance={26}
-        decay={2}
-        color="#dfe8ff"
       />
     </group>
   )

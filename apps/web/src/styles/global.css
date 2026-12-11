@@ -175,14 +175,14 @@
     );
   }
 
-  /* ─── 面板：暗色磨砂 + 鎏金边线 + 四角饰件 ─────────────────────────────── */
+  /* ─── 面板：暗色渐变 + 鎏金边线 + 四角饰件 ───────────────────────────────
+     刻意不使用 backdrop-filter：面板叠在实时 3D 画布上时，模糊会迫使浏览器
+     每帧回读整块画布，是弱显卡上最昂贵的一笔开销。加深底色即可保证可读性。 */
   .panel {
     position: relative;
-    background: linear-gradient(180deg, rgb(13 17 27 / 0.82) 0%, rgb(6 8 14 / 0.9) 100%);
+    background: linear-gradient(180deg, rgb(13 17 27 / 0.9) 0%, rgb(6 8 14 / 0.95) 100%);
     border: 1px solid var(--line);
     border-radius: var(--radius);
-    backdrop-filter: blur(16px) saturate(115%);
-    -webkit-backdrop-filter: blur(16px) saturate(115%);
     box-shadow:
       0 28px 70px rgb(0 0 0 / 0.6),
       inset 0 1px 0 rgb(255 255 255 / 0.045);

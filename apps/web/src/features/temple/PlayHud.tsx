@@ -67,7 +67,7 @@ function QuestionsMeter() {
   const left = game.maxQuestions - game.questionsUsed
 
   return (
-    <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 rounded-full border border-line bg-ink-950/75 px-4 py-2 backdrop-blur-md">
+    <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 rounded-full border border-line bg-ink-950/85 px-4 py-2">
       <span className="flex items-center gap-3">
         <span className="kicker">
           {t(left === 0 ? 'game.limitShort' : left === 1 ? 'game.lastShort' : 'game.questionsLeft')}
